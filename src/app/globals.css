@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #eef2f1;
+  --card: #ffffff;
+  --ink: #12302b;
+  --mute: #5d716d;
+  --line: #d5dedc;
+  --brand: #0b5d4b;
+  --on-brand: #ffffff;
+  --gold: #e3a81c;
+  --danger: #b91c1c;
+  --warn-bg: #fef3c7;
+  --warn-ink: #92400e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1b19;
+    --card: #172724;
+    --ink: #e7f0ee;
+    --mute: #9bb0ac;
+    --line: #2b403c;
+    --brand: #2f9c80;
+    --on-brand: #06130f;
+    --gold: #e3a81c;
+    --danger: #f87171;
+    --warn-bg: #451a03;
+    --warn-ink: #fde68a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1b19;
+  --card: #172724;
+  --ink: #e7f0ee;
+  --mute: #9bb0ac;
+  --line: #2b403c;
+  --brand: #2f9c80;
+  --on-brand: #06130f;
+  --gold: #e3a81c;
+  --danger: #f87171;
+  --warn-bg: #451a03;
+  --warn-ink: #fde68a;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
