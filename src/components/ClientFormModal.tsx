@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { AlertTriangle, Calendar, X } from "lucide-react";
 import {
   CLIENT_STATUSES,
   LOAN_TYPES,
@@ -41,6 +41,21 @@ export function ClientFormModal({
   const [notes, setNotes] = useState(client?.notes ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  function openDatePicker() {
+    const input = dateInputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+      try {
+        input.showPicker();
+      } catch {
+        input.focus();
+      }
+    } else {
+      input.focus();
+    }
+  }
 
   const duplicates = findDuplicateMobileClients(
     existingClients,
@@ -147,7 +162,7 @@ export function ClientFormModal({
               >
                 {LOAN_TYPES.map((t) => (
                   <option key={t} value={t}>
-                    {t}
+                    {t} loan
                   </option>
                 ))}
               </select>
@@ -277,13 +292,25 @@ export function ClientFormModal({
               >
                 Next follow-up
               </label>
-              <input
-                id="client-followup"
-                type="date"
-                value={nextFollowUp}
-                onChange={(e) => setNextFollowUp(e.target.value)}
-                className="min-h-[46px] w-full rounded-[10px] border border-[var(--line)] bg-[var(--card)] px-2.5 py-2 text-base"
-              />
+              <div className="relative flex items-center">
+                <input
+                  ref={dateInputRef}
+                  id="client-followup"
+                  type="date"
+                  value={nextFollowUp}
+                  onChange={(e) => setNextFollowUp(e.target.value)}
+                  onClick={openDatePicker}
+                  className="min-h-[46px] w-full rounded-[10px] border border-[var(--line)] bg-[var(--card)] py-2 pl-2.5 pr-10 text-base"
+                />
+                <button
+                  type="button"
+                  onClick={openDatePicker}
+                  aria-label="Open calendar picker"
+                  className="absolute right-1 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-[var(--brand)] hover:bg-black/5"
+                >
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 

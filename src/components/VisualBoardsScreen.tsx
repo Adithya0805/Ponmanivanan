@@ -195,7 +195,7 @@ export function VisualBoardsScreen({
                     aria-hidden="true"
                   />
                   <span>
-                    {item.name}: {formatINR(item.value)}
+                    {item.name} loan: {formatINR(item.value)}
                   </span>
                 </button>
               ))}

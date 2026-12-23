@@ -1,4 +1,9 @@
-import { CLIENT_STATUSES, type Client, type ClientStatus } from "./types";
+import {
+  CLIENT_STATUSES,
+  LOAN_TYPES,
+  type Client,
+  type ClientStatus,
+} from "./types";
 
 export interface LoanTypeChartItem {
   name: string;
@@ -27,16 +32,25 @@ export interface PlaceChartItem {
 
 export function getAmountByLoanType(clients: Client[]): LoanTypeChartItem[] {
   const map = new Map<string, { value: number; count: number }>();
+  for (const t of LOAN_TYPES) {
+    map.set(t, { value: 0, count: 0 });
+  }
   for (const c of clients) {
-    const key = c.loan_type || "Other";
-    const prev = map.get(key) ?? { value: 0, count: 0 };
+    const key =
+      c.loan_type === "Property"
+        ? "Property"
+        : c.loan_type === "Home"
+          ? "Home"
+          : null;
+    if (!key) continue;
+    const prev = map.get(key)!;
     prev.value += Number(c.amount || 0);
     prev.count += 1;
-    map.set(key, prev);
   }
-  return Array.from(map.entries())
-    .map(([name, data]) => ({ name, ...data }))
-    .sort((a, b) => b.value - a.value);
+  return LOAN_TYPES.map((name) => ({
+    name,
+    ...(map.get(name) ?? { value: 0, count: 0 }),
+  }));
 }
 
 export function getClientsByStatus(clients: Client[]): StatusChartItem[] {

@@ -79,7 +79,7 @@ export function PipelineScreen({
     setActiveStatus(status);
     const el = colRefs.current[status];
     if (el && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      el.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
     }
   }
 

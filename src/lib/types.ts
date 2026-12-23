@@ -1,13 +1,4 @@
-export const LOAN_TYPES = [
-  "Personal",
-  "Home",
-  "Gold",
-  "Vehicle",
-  "Business",
-  "Education",
-  "Agriculture",
-  "Other",
-] as const;
+export const LOAN_TYPES = ["Home", "Property"] as const;
 
 export type LoanType = (typeof LOAN_TYPES)[number];
 

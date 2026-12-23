@@ -17,6 +17,7 @@ import {
   LOAN_TYPES,
   type Client,
   type ClientSortOption,
+  type ClientStatus,
 } from "@/lib/types";
 import {
   filterAndSortClients,
@@ -44,6 +45,10 @@ interface ClientsScreenProps {
   onSelectClient: (client: Client) => void;
   onAddClient: () => void;
   onEditClient: (client: Client) => void;
+  onUpdateStatus?: (
+    client: Client,
+    nextStatus: ClientStatus,
+  ) => Promise<string | null>;
 }
 
 export function ClientsScreen({
@@ -59,8 +64,11 @@ export function ClientsScreen({
   onSelectClient,
   onAddClient,
   onEditClient,
+  onUpdateStatus,
 }: ClientsScreenProps) {
   const [query, setQuery] = useState("");
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [loanType, setLoanType] = useState(presetFilter?.loanType ?? "");
   const [status, setStatus] = useState(presetFilter?.status ?? "");
   const [place, setPlace] = useState(presetFilter?.place ?? "");
@@ -102,6 +110,21 @@ export function ClientsScreen({
     setDisbursedMonth("");
     setSort("newest");
     onClearPresetFilter?.();
+  }
+
+  async function handleInlineStatusChange(
+    client: Client,
+    nextStatus: ClientStatus,
+  ) {
+    if (!onUpdateStatus || nextStatus === client.status) return;
+    setStatusError(null);
+    setUpdatingStatusId(client.id);
+    try {
+      const err = await onUpdateStatus(client, nextStatus);
+      if (err) setStatusError(err);
+    } finally {
+      setUpdatingStatusId(null);
+    }
   }
 
   return (
@@ -172,13 +195,24 @@ export function ClientsScreen({
           </button>
         </div>
 
-        {disbursedMonth && (
+        {(disbursedMonth || loanType || status || place) && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--brand)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]">
-            <span>Filtered: {presetFilter?.label ?? disbursedMonth}</span>
+            <span className="truncate">
+              Filtered:{" "}
+              {[
+                presetFilter?.label,
+                !presetFilter?.label && loanType,
+                !presetFilter?.label && status,
+                !presetFilter?.label && place,
+                !presetFilter?.label && disbursedMonth,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-[36px] px-2 font-semibold text-[var(--brand)]"
+              className="min-h-[36px] shrink-0 px-2 font-semibold text-[var(--brand)]"
             >
               Clear
             </button>
@@ -196,7 +230,7 @@ export function ClientsScreen({
               <option value="">All loan types</option>
               {LOAN_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {t} loan
                 </option>
               ))}
             </select>
@@ -244,6 +278,15 @@ export function ClientsScreen({
           </div>
         )}
       </div>
+
+      {statusError && (
+        <p
+          role="alert"
+          className="mb-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-200"
+        >
+          Could not update status: {statusError}
+        </p>
+      )}
 
       {loading ? (
         <div className="space-y-2.5" aria-busy="true" aria-label="Loading clients">
@@ -306,38 +349,56 @@ export function ClientsScreen({
               key={c.id}
               className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3.5"
             >
-              <button
-                type="button"
-                onClick={() => onSelectClient(c)}
-                className="w-full text-left"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-base font-semibold text-[var(--ink)]">
-                      {c.name}
-                    </h2>
-                    <p className="text-sm text-[var(--mute)]">
-                      {c.loan_type} loan · {c.place}
-                    </p>
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSelectClient(c)}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <h2 className="truncate text-base font-semibold text-[var(--ink)]">
+                    {c.name}
+                  </h2>
+                  <p className="text-sm text-[var(--mute)]">
+                    {c.loan_type} loan · {c.place}
+                  </p>
+                  <div className="mt-1.5 text-sm text-[var(--mute)]">
+                    <span>{c.mobile}</span>
+                    {c.alt_contact ? <span> · alt {c.alt_contact}</span> : null}
+                    {c.next_follow_up ? (
+                      <span> · Follow-up {c.next_follow_up}</span>
+                    ) : null}
                   </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-base font-bold tabular-nums text-[var(--ink)]">
-                      {formatINR(c.amount)}
-                    </div>
-                    <span className="mt-0.5 inline-block rounded-full border border-[var(--line)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]">
+                </button>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <div className="text-base font-bold tabular-nums text-[var(--ink)]">
+                    {formatINR(c.amount)}
+                  </div>
+                  {onUpdateStatus ? (
+                    <select
+                      aria-label={`Status for ${c.name}`}
+                      disabled={isOffline || updatingStatusId === c.id}
+                      value={c.status}
+                      onChange={(e) =>
+                        void handleInlineStatusChange(
+                          c,
+                          e.target.value as ClientStatus,
+                        )
+                      }
+                      className="min-h-[34px] rounded-full border border-[var(--brand)] bg-[var(--card)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink)] disabled:opacity-50"
+                    >
+                      {CLIENT_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="inline-block rounded-full border border-[var(--line)] px-2 py-0.5 text-xs font-medium text-[var(--ink)]">
                       {c.status}
                     </span>
-                  </div>
+                  )}
                 </div>
-
-                <div className="mt-1.5 text-sm text-[var(--mute)]">
-                  <span>{c.mobile}</span>
-                  {c.alt_contact ? <span> · alt {c.alt_contact}</span> : null}
-                  {c.next_follow_up ? (
-                    <span> · Follow-up {c.next_follow_up}</span>
-                  ) : null}
-                </div>
-              </button>
+              </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <a

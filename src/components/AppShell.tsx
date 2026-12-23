@@ -276,12 +276,13 @@ export function AppShell() {
           }
         } else {
           const nextClients = (data as Client[]) ?? [];
+          const existingCache = readOfflineCache(userId);
           setClients(nextClients);
           setClientsError(null);
           writeOfflineCache({
             userId,
             clients: nextClients,
-            activitiesByClient: {},
+            activitiesByClient: existingCache?.activitiesByClient ?? {},
             savedAt: new Date().toISOString(),
           });
         }
@@ -679,6 +680,7 @@ export function AppShell() {
           onSelectClient={openProfile}
           onAddClient={openAddModal}
           onEditClient={openEditModal}
+          onUpdateStatus={handleUpdateStatus}
         />
       )}
 

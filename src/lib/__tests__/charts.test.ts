@@ -39,7 +39,7 @@ describe("chart helpers", () => {
     }),
     makeClient({
       id: "2",
-      loan_type: "Gold",
+      loan_type: "Property",
       amount: 300000,
       status: "Disbursed",
       status_changed_at: "2026-10-15T10:00:00",
@@ -54,10 +54,10 @@ describe("chart helpers", () => {
     }),
   ];
 
-  it("aggregates amount by loan type sorted descending", () => {
+  it("aggregates amount by loan type for Home and Property only", () => {
     expect(getAmountByLoanType(clients)).toEqual([
       { name: "Home", value: 2000000, count: 2 },
-      { name: "Gold", value: 300000, count: 1 },
+      { name: "Property", value: 300000, count: 1 },
     ]);
   });
 

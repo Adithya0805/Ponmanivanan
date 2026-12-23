@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   Calendar,
@@ -65,6 +65,21 @@ export function ClientProfileScreen({
   const [submittingActivity, setSubmittingActivity] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [savingField, setSavingField] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  function openDatePicker() {
+    const input = dateInputRef.current;
+    if (!input || input.disabled) return;
+    if (typeof input.showPicker === "function") {
+      try {
+        input.showPicker();
+      } catch {
+        input.focus();
+      }
+    } else {
+      input.focus();
+    }
+  }
 
   async function handleStatusChange(nextStatus: ClientStatus) {
     if (nextStatus === client.status) return;
@@ -226,14 +241,27 @@ export function ClientProfileScreen({
                 <span>Next follow-up</span>
               </label>
               <div className="flex gap-1.5">
-                <input
-                  id="profile-followup"
-                  type="date"
-                  disabled={savingField || isOffline}
-                  value={client.next_follow_up ?? ""}
-                  onChange={(e) => void handleFollowUpChange(e.target.value)}
-                  className="min-h-[44px] min-w-0 flex-1 rounded-[10px] border border-[var(--line)] bg-[var(--card)] px-2 text-sm text-[var(--ink)]"
-                />
+                <div className="relative flex min-w-0 flex-1 items-center">
+                  <input
+                    ref={dateInputRef}
+                    id="profile-followup"
+                    type="date"
+                    disabled={savingField || isOffline}
+                    value={client.next_follow_up ?? ""}
+                    onChange={(e) => void handleFollowUpChange(e.target.value)}
+                    onClick={openDatePicker}
+                    className="min-h-[44px] w-full rounded-[10px] border border-[var(--line)] bg-[var(--card)] pl-2 pr-9 text-sm text-[var(--ink)]"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingField || isOffline}
+                    onClick={openDatePicker}
+                    aria-label="Open calendar picker"
+                    className="absolute right-0.5 flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[var(--brand)] disabled:opacity-50"
+                  >
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
                 {client.next_follow_up && (
                   <button
                     type="button"

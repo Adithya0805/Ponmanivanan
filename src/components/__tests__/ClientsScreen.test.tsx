@@ -106,4 +106,28 @@ describe("ClientsScreen", () => {
     expect(screen.getByText(/duplicate mobile number/i)).toBeInTheDocument();
     expect(screen.getByText(/karthik raja/i)).toBeInTheDocument();
   });
+
+  it("updates client status inline without opening edit modal", () => {
+    const onUpdateStatus = vi.fn().mockResolvedValue(null);
+    const onEditClient = vi.fn();
+    render(
+      <ClientsScreen
+        clients={mockClients}
+        loading={false}
+        error={null}
+        onRetry={vi.fn()}
+        onSignOut={vi.fn()}
+        onSelectClient={vi.fn()}
+        onAddClient={vi.fn()}
+        onEditClient={onEditClient}
+        onUpdateStatus={onUpdateStatus}
+      />,
+    );
+
+    const statusSelect = screen.getByLabelText("Status for Karthik Raja");
+    fireEvent.change(statusSelect, { target: { value: "Approved" } });
+
+    expect(onUpdateStatus).toHaveBeenCalledWith(mockClients[0], "Approved");
+    expect(onEditClient).not.toHaveBeenCalled();
+  });
 });

@@ -16,7 +16,7 @@ const mockClients: Client[] = [
     id: "v1",
     owner: "u1",
     name: "Priya Mani",
-    loan_type: "Gold",
+    loan_type: "Property",
     amount: 350000,
     mobile: "9876543210",
     alt_contact: null,
@@ -93,10 +93,12 @@ describe("VisualBoardsScreen", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Top places")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Gold: ₹3,50,000/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Property loan: ₹3,50,000/i }),
+    );
     expect(onSelectFilter).toHaveBeenCalledWith({
-      loanType: "Gold",
-      label: "Gold loans",
+      loanType: "Property",
+      label: "Property loans",
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Thanjavur \(1\)/i }));
